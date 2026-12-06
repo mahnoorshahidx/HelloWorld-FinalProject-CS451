@@ -37,29 +37,23 @@ const slides = [
   },
 ];
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
 // showArrows adds previous/next buttons (used on the landing page).
 export default function TravelSlideshow({ showArrows = false }) {
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
   const slide = slides[current];
 
-  // Move on every 5 seconds, unless the user picked a slide or prefers less motion
+  // Automatically advance and continuously loop through slides every 8 sec.
   useEffect(() => {
-    if (paused || prefersReducedMotion()) return undefined;
+    const timer = window.setTimeout(() => {
+      setCurrent((previous) =>
+        (previous + 1) % slides.length
+      );
+    }, 6500);
 
-    const interval = window.setInterval(() => {
-      setCurrent((previous) => (previous + 1) % slides.length);
-    }, 5000);
-
-    return () => window.clearInterval(interval);
-  }, [paused]);
+    return () => window.clearTimeout(timer);
+  }, [current]);
 
   const goTo = (index) => {
-    setPaused(true);
     setCurrent((index + slides.length) % slides.length);
   };
 
