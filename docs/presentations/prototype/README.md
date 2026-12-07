@@ -12,4 +12,4 @@ early implementation, and application features.
 
 ## Prototype Demo Video
 
-[Watch Prototype Demo Video](PASTE_GOOGLE_DRIVE_LINK_HERE)
+[Watch Prototype Demo Video](https://drive.google.com/file/d/14RzR9qJRlUqw_BYiAeSo3hCDiukCgk2Q/view?usp=drive_link)
