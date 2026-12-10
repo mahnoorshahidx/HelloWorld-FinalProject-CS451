@@ -198,30 +198,69 @@ function LogForm({ trip, accounts, onCancel, onSave, busy, error }) {
   );
 }
 
-// A glass jar that fills with coins as the trip is saved for
-const JAR_BODY =
-  "M42 26 L42 32 C42 38 18 40 18 56 L18 134 Q18 148 32 148 L88 148 Q102 148 102 134 L102 56 C102 40 78 38 78 32 L78 26 Z";
-const JAR_BOTTOM = 148;
-const JAR_FULL = 108; // height of the coins when the jar is 100% full
+// A glass jar that fills with coins as the trip is saved for.
+// Each trip gets its own jar shape and theme colour (picked from the trip id, so it stays the same).
+// When money is added, the lid pops, a few coins drop in and the pile rises.
+const JAR_SHAPES = [
+  {
+    // Tall bottle
+    body: "M42 26 L42 32 C42 38 18 40 18 56 L18 134 Q18 148 32 148 L88 148 Q102 148 102 134 L102 56 C102 40 78 38 78 32 L78 26 Z",
+    lid: { x: 36, y: 8, width: 48, height: 18 },
+    bottom: 148, full: 108, labelY: 72, shine: "M28 62 L28 122",
+  },
+  {
+    // Wide mason jar
+    body: "M26 30 L26 38 Q20 40 20 48 L20 136 Q20 148 32 148 L88 148 Q100 148 100 136 L100 48 Q100 40 94 38 L94 30 Z",
+    lid: { x: 22, y: 12, width: 76, height: 18 },
+    bottom: 148, full: 102, labelY: 74, shine: "M30 54 L30 126",
+  },
+  {
+    // Round jar
+    body: "M44 34 L44 42 C14 48 10 72 10 96 C10 128 30 148 60 148 C90 148 110 128 110 96 C110 72 106 48 76 42 L76 34 Z",
+    lid: { x: 38, y: 18, width: 44, height: 16 },
+    bottom: 148, full: 98, labelY: 80, shine: "M22 80 Q20 100 26 118",
+  },
+];
+const JAR_COLORS = ["marigold", "blue", "sage", "coral", "olive", "navy"];
 
 // Bumpy top edge so the coins look piled up rather than cut off
-const COIN_PILE = (() => {
-  let d = `M10 ${JAR_BOTTOM - JAR_FULL + 6}`;
-  for (let x = 10; x < 110; x += 10) d += ` a5 5 0 0 1 10 0`;
-  return `${d} L110 ${JAR_BOTTOM + 4} L10 ${JAR_BOTTOM + 4} Z`;
-})();
+function coinPile(shape) {
+  let d = `M6 ${shape.bottom - shape.full + 6}`;
+  for (let x = 6; x < 114; x += 10) d += " a5 5 0 0 1 10 0";
+  return `${d} L116 ${shape.bottom + 4} L6 ${shape.bottom + 4} Z`;
+}
 
-function SavingsJar({ pct, tone, empty, label }) {
+// Where each dropped coin starts across the mouth of the jar, and how long it waits
+const DROP_SPOTS = [[-6, 0], [7, 0.12], [0, 0.24], [-10, 0.34], [10, 0.44], [-2, 0.54]];
+
+function SavingsJar({ variant, pct, saved, tone, empty, label }) {
   const id = useId().replace(/:/g, "");
+  const shape = JAR_SHAPES[variant % JAR_SHAPES.length];
+  const color = JAR_COLORS[variant % JAR_COLORS.length];
   const level = Math.min(100, Math.max(0, pct));
-  // Slide the pile down from full; a sliver shows even at 1%
-  const drop = level > 0 ? (1 - Math.max(level, 4) / 100) * JAR_FULL : JAR_FULL + 12;
+  const fillHeight = level > 0 ? (Math.max(level, 4) / 100) * shape.full : 0;
+  const drop = shape.full - fillHeight + (level > 0 ? 0 : 12);
+  const lidMid = shape.lid.x + shape.lid.width / 2;
+
+  // Saved amount went up since the last render: drop some coins in.
+  // (Previous value kept in state, React's pattern for reacting to a changed prop.)
+  const [prevSaved, setPrevSaved] = useState(saved);
+  const [coinDrop, setCoinDrop] = useState(null); // { key, count }
+  if (saved !== prevSaved) {
+    setPrevSaved(saved);
+    if (saved > prevSaved && !empty) {
+      const count = Math.min(DROP_SPOTS.length, Math.max(3, Math.round((saved - prevSaved) / Math.max(1, saved) * 20)));
+      setCoinDrop((d) => ({ key: (d?.key ?? 0) + 1, count }));
+    }
+  }
+  const landY = shape.bottom - fillHeight + 4;
 
   return (
-    <svg className={`sv-jar-svg is-${tone}${empty ? " is-empty" : ""}`} viewBox="0 0 120 156" aria-hidden="true">
+    <svg className={`sv-jar-svg is-${tone} is-c-${color}${empty ? " is-empty" : ""}${coinDrop ? " has-dropped" : ""}`}
+      viewBox="0 0 120 156" aria-hidden="true">
       <defs>
         <clipPath id={`${id}-inside`}>
-          <path d={JAR_BODY} />
+          <path d={shape.body} />
         </clipPath>
         <pattern id={`${id}-coins`} width="20" height="12" patternUnits="userSpaceOnUse">
           <ellipse className="sv-coin" cx="5" cy="6" rx="6" ry="4" />
@@ -230,24 +269,44 @@ function SavingsJar({ pct, tone, empty, label }) {
         </pattern>
       </defs>
 
-      <path className="sv-jar-glass" d={JAR_BODY} />
+      <path className="sv-jar-glass" d={shape.body} />
       <g clipPath={`url(#${id}-inside)`}>
         <g className="sv-jar-coins" style={{ transform: `translateY(${drop}px)` }}>
-          <path d={COIN_PILE} fill={`url(#${id}-coins)`} />
+          <path d={coinPile(shape)} fill={`url(#${id}-coins)`} />
         </g>
       </g>
-      <path className="sv-jar-outline" d={JAR_BODY} />
-      <path className="sv-jar-shine" d="M28 62 L28 122" />
-      <rect className="sv-jar-lid" x="36" y="8" width="48" height="18" rx="5" />
-      <path className="sv-jar-lid-line" d="M40 14 H80 M40 20 H80" />
 
-      <rect className="sv-jar-label" x="25" y="72" width="70" height="42" rx="8" />
+      {coinDrop && (
+        <g key={coinDrop.key} className="sv-coin-drops">
+          {DROP_SPOTS.slice(0, coinDrop.count).map(([dx, delay], i) => (
+            <ellipse
+              key={i}
+              className="sv-coin sv-coin-falling"
+              cx={lidMid + dx}
+              cy={0}
+              rx="6"
+              ry="4"
+              style={{ "--from": "-30px", "--to": `${landY}px`, animationDelay: `${0.15 + delay}s` }}
+            />
+          ))}
+        </g>
+      )}
+
+      <path className="sv-jar-outline" d={shape.body} />
+      <path className="sv-jar-shine" d={shape.shine} />
+      <g key={coinDrop?.key ?? 0} className="sv-jar-lid-wrap" style={{ transformOrigin: `${shape.lid.x + shape.lid.width}px ${shape.lid.y + shape.lid.height}px` }}>
+        <rect className="sv-jar-lid" {...shape.lid} rx="5" />
+        <path className="sv-jar-lid-line"
+          d={`M${shape.lid.x + 4} ${shape.lid.y + 6} H${shape.lid.x + shape.lid.width - 4} M${shape.lid.x + 4} ${shape.lid.y + 12} H${shape.lid.x + shape.lid.width - 4}`} />
+      </g>
+
+      <rect className="sv-jar-label" x="25" y={shape.labelY} width="70" height="42" rx="8" />
       {empty ? (
-        <text className="sv-jar-label-small" x="60" y="97" textAnchor="middle">{label}</text>
+        <text className="sv-jar-label-small" x="60" y={shape.labelY + 25} textAnchor="middle">{label}</text>
       ) : (
         <>
-          <text className="sv-jar-label-pct tb-num" x="60" y="96" textAnchor="middle">{level}%</text>
-          <text className="sv-jar-label-small" x="60" y="108" textAnchor="middle">{label}</text>
+          <text className="sv-jar-label-pct tb-num" x="60" y={shape.labelY + 24} textAnchor="middle">{level}%</text>
+          <text className="sv-jar-label-small" x="60" y={shape.labelY + 36} textAnchor="middle">{label}</text>
         </>
       )}
     </svg>
@@ -372,7 +431,7 @@ function Jar({ trip, savings, highlighted, today, busy, onAdd, onEditGoal, onEdi
 
       <div className="sv-jar-visual" role="img"
         aria-label={hasGoal ? `${pct}% saved for ${trip.name}` : `No savings goal yet for ${trip.name}`}>
-        <SavingsJar pct={pct} tone={hasGoal ? status.tone : "neutral"} empty={!hasGoal} label={hasGoal ? "saved" : "No goal yet"} />
+        <SavingsJar variant={Number(trip.tripId) || 0} pct={pct} saved={Number(trip.savedAmount || 0)} tone={hasGoal ? status.tone : "neutral"} empty={!hasGoal} label={hasGoal ? "saved" : "No goal yet"} />
       </div>
 
       {hasGoal ? (

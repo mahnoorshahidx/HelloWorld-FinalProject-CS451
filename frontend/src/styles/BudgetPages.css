@@ -462,16 +462,27 @@
 [data-theme="dark"] .sv-when.is-soon { color: var(--tb-coral); }
 [data-theme="dark"] .sv-when.is-later { color: #B9D3B4; }
 
-/* Savings jar: glass jar with a marigold lid that fills with coins */
+/* Savings jar: each trip has its own jar shape and theme colour (is-c-*), filling with coins */
 .sv-jar-visual { width: 132px; align-self: center; }
-.sv-jar-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.sv-jar-glass { fill: var(--tb-blue-tint); opacity: 0.45; }
+.sv-jar-svg { display: block; width: 100%; height: auto; overflow: visible; --jar: var(--tb-marigold); }
+.sv-jar-svg.is-c-marigold { --jar: var(--tb-marigold); }
+.sv-jar-svg.is-c-blue { --jar: var(--tb-blue); }
+.sv-jar-svg.is-c-sage { --jar: var(--tb-sage); }
+.sv-jar-svg.is-c-coral { --jar: var(--tb-coral); }
+.sv-jar-svg.is-c-olive { --jar: var(--tb-olive); }
+.sv-jar-svg.is-c-navy { --jar: var(--tb-navy); }
+[data-theme="dark"] .sv-jar-svg.is-c-navy { --jar: #93B4D2; } /* navy would vanish on dark */
+.sv-jar-glass { fill: color-mix(in srgb, var(--jar) 14%, transparent); }
 .sv-jar-outline { fill: none; stroke: var(--tb-accent-strong); stroke-width: 3; stroke-linejoin: round; }
 .sv-jar-shine { fill: none; stroke: #FFFFFF; stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
-.sv-jar-lid { fill: var(--tb-marigold); stroke: var(--tb-accent-strong); stroke-width: 3; }
+.sv-jar-lid { fill: var(--jar); stroke: var(--tb-accent-strong); stroke-width: 3; }
 .sv-jar-lid-line { fill: none; stroke: var(--tb-accent-strong); stroke-width: 1.5; opacity: 0.45; }
-.sv-coin { fill: var(--tb-marigold); stroke: #B87A1C; stroke-width: 1.2; }
+.sv-jar-svg.is-c-navy .sv-jar-lid-line { stroke: #FFFFFF; opacity: 0.6; }
+.sv-coin { fill: var(--jar); stroke: color-mix(in srgb, var(--jar) 70%, #000); stroke-width: 1.2; }
+.sv-jar-svg.is-c-navy .sv-coin { stroke: color-mix(in srgb, var(--jar) 60%, #fff); }
 .sv-jar-coins { transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1); }
+/* After coins drop in, the pile waits for them to land before rising */
+.sv-jar-svg.has-dropped .sv-jar-coins { transition-delay: 0.75s; }
 .sv-jar-label { fill: var(--tb-surface); stroke: var(--tb-border-strong); stroke-width: 1.5; }
 .sv-jar-svg.is-good .sv-jar-label { stroke: var(--tb-sage); stroke-width: 2.5; }
 .sv-jar-svg.is-warn .sv-jar-label { stroke: var(--tb-coral); stroke-width: 2.5; }
@@ -479,7 +490,34 @@
 .sv-jar-label-small { font-size: 9px; font-weight: 600; fill: var(--tb-text-muted); }
 .sv-jar-svg.is-empty .sv-jar-outline { stroke-dasharray: 5 6; opacity: 0.7; }
 .sv-jar-svg.is-empty .sv-jar-lid { fill: var(--tb-track); }
-@media (prefers-reduced-motion: reduce) { .sv-jar-coins { transition: none; } }
+.sv-jar-svg.is-empty .sv-jar-glass { fill: var(--tb-track); opacity: 0.35; }
+
+/* Coin drop: the lid tips open, coins fall in spinning, then the lid closes */
+.sv-jar-svg.has-dropped .sv-jar-lid-wrap { animation: sv-lid-pop 1.3s ease-in-out; }
+@keyframes sv-lid-pop {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  15%, 75% { transform: translate(6px, -14px) rotate(28deg); }
+}
+.sv-coin-falling {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-coin-fall 0.6s cubic-bezier(0.55, 0, 0.85, 0.35) both;
+}
+@keyframes sv-coin-fall {
+  0% { opacity: 0; transform: translateY(var(--from)) scaleX(1); }
+  10% { opacity: 1; }
+  35% { transform: translateY(calc(var(--from) + (var(--to) - var(--from)) * 0.2)) scaleX(0.25); }
+  65% { transform: translateY(calc(var(--from) + (var(--to) - var(--from)) * 0.55)) scaleX(1); }
+  90% { opacity: 1; transform: translateY(var(--to)) scaleX(0.6); }
+  100% { opacity: 0; transform: translateY(var(--to)) scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-jar-coins { transition: none; }
+  .sv-jar-svg.has-dropped .sv-jar-coins { transition-delay: 0s; }
+  .sv-coin-falling { display: none; }
+  .sv-jar-svg.has-dropped .sv-jar-lid-wrap { animation: none; }
+}
 
 .sv-jar-info { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .sv-jar-amount { margin: 0; font-size: 15px; color: var(--tb-text-muted); }
