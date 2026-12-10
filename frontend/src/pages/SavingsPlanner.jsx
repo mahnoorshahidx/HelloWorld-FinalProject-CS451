@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PencilLine, Plus, X } from "lucide-react";
 import Sidebar from "../components/Sidebar";
@@ -28,7 +28,7 @@ import { canEditTrip } from "../lib/tripPermissions";
 
 // Savings: every upcoming trip on one page.
 // Top: total saved with a chart of savings over time (and the pace forecast), next to the bank card.
-// Middle: one "jar" per trip, a ring that fills as you save, with one main button.
+// Middle: one jar per trip, drawn as a glass jar that fills with coins as you save, with one main button.
 // Bottom: recent contributions. Forms open in a dialog. /savings-planner?trip=12 highlights that jar.
 // Shared trips: each person who can save has their own jar (an equal share of the trip goal unless
 // they set their own target), and the trip jar adds everyone's together. Other people's jars and
@@ -198,21 +198,58 @@ function LogForm({ trip, accounts, onCancel, onSave, busy, error }) {
   );
 }
 
-// Ring that fills as the trip is saved for
-function Ring({ pct, tone }) {
-  const r = 52;
-  const c = 2 * Math.PI * r;
+// A glass jar that fills with coins as the trip is saved for
+const JAR_BODY =
+  "M42 26 L42 32 C42 38 18 40 18 56 L18 134 Q18 148 32 148 L88 148 Q102 148 102 134 L102 56 C102 40 78 38 78 32 L78 26 Z";
+const JAR_BOTTOM = 148;
+const JAR_FULL = 108; // height of the coins when the jar is 100% full
+
+// Bumpy top edge so the coins look piled up rather than cut off
+const COIN_PILE = (() => {
+  let d = `M10 ${JAR_BOTTOM - JAR_FULL + 6}`;
+  for (let x = 10; x < 110; x += 10) d += ` a5 5 0 0 1 10 0`;
+  return `${d} L110 ${JAR_BOTTOM + 4} L10 ${JAR_BOTTOM + 4} Z`;
+})();
+
+function SavingsJar({ pct, tone, empty, label }) {
+  const id = useId().replace(/:/g, "");
+  const level = Math.min(100, Math.max(0, pct));
+  // Slide the pile down from full; a sliver shows even at 1%
+  const drop = level > 0 ? (1 - Math.max(level, 4) / 100) * JAR_FULL : JAR_FULL + 12;
+
   return (
-    <svg className={`sv-ring is-${tone}`} viewBox="0 0 120 120" aria-hidden="true">
-      <circle className="sv-ring-track" cx="60" cy="60" r={r} />
-      {pct > 0 && <circle
-        className="sv-ring-fill"
-        cx="60"
-        cy="60"
-        r={r}
-        strokeDasharray={`${(Math.min(100, pct) / 100) * c} ${c}`}
-        transform="rotate(-90 60 60)"
-      />}
+    <svg className={`sv-jar-svg is-${tone}${empty ? " is-empty" : ""}`} viewBox="0 0 120 156" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-inside`}>
+          <path d={JAR_BODY} />
+        </clipPath>
+        <pattern id={`${id}-coins`} width="20" height="12" patternUnits="userSpaceOnUse">
+          <ellipse className="sv-coin" cx="5" cy="6" rx="6" ry="4" />
+          <ellipse className="sv-coin" cx="15" cy="0" rx="6" ry="4" />
+          <ellipse className="sv-coin" cx="15" cy="12" rx="6" ry="4" />
+        </pattern>
+      </defs>
+
+      <path className="sv-jar-glass" d={JAR_BODY} />
+      <g clipPath={`url(#${id}-inside)`}>
+        <g className="sv-jar-coins" style={{ transform: `translateY(${drop}px)` }}>
+          <path d={COIN_PILE} fill={`url(#${id}-coins)`} />
+        </g>
+      </g>
+      <path className="sv-jar-outline" d={JAR_BODY} />
+      <path className="sv-jar-shine" d="M28 62 L28 122" />
+      <rect className="sv-jar-lid" x="36" y="8" width="48" height="18" rx="5" />
+      <path className="sv-jar-lid-line" d="M40 14 H80 M40 20 H80" />
+
+      <rect className="sv-jar-label" x="25" y="72" width="70" height="42" rx="8" />
+      {empty ? (
+        <text className="sv-jar-label-small" x="60" y="97" textAnchor="middle">{label}</text>
+      ) : (
+        <>
+          <text className="sv-jar-label-pct tb-num" x="60" y="96" textAnchor="middle">{level}%</text>
+          <text className="sv-jar-label-small" x="60" y="108" textAnchor="middle">{label}</text>
+        </>
+      )}
     </svg>
   );
 }
@@ -333,18 +370,9 @@ function Jar({ trip, savings, highlighted, today, busy, onAdd, onEditGoal, onEdi
         )}
       </div>
 
-      <div className="sv-jar-ring">
-        <Ring pct={pct} tone={!hasGoal ? "empty" : status.tone} />
-        <div className="sv-jar-ring-text">
-          {hasGoal ? (
-            <>
-              <span className="tb-num">{pct}%</span>
-              <small>saved</small>
-            </>
-          ) : (
-            <small>No goal yet</small>
-          )}
-        </div>
+      <div className="sv-jar-visual" role="img"
+        aria-label={hasGoal ? `${pct}% saved for ${trip.name}` : `No savings goal yet for ${trip.name}`}>
+        <SavingsJar pct={pct} tone={hasGoal ? status.tone : "neutral"} empty={!hasGoal} label={hasGoal ? "saved" : "No goal yet"} />
       </div>
 
       {hasGoal ? (
