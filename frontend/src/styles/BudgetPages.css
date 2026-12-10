@@ -462,7 +462,7 @@
 [data-theme="dark"] .sv-when.is-soon { color: var(--tb-coral); }
 [data-theme="dark"] .sv-when.is-later { color: #B9D3B4; }
 
-/* Savings jar: each trip has its own jar shape and theme colour (is-c-*), filling with coins */
+/* Savings jar: each trip has its own theme colour (is-c-*), filling with coins */
 .sv-jar-visual { width: 132px; align-self: center; }
 .sv-jar-svg { display: block; width: 100%; height: auto; overflow: visible; --jar: var(--tb-marigold); }
 .sv-jar-svg.is-c-marigold { --jar: var(--tb-marigold); }

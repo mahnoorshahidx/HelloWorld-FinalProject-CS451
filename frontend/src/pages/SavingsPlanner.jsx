@@ -199,28 +199,14 @@ function LogForm({ trip, accounts, onCancel, onSave, busy, error }) {
 }
 
 // A glass jar that fills with coins as the trip is saved for.
-// Each trip gets its own jar shape and theme colour (picked from the trip id, so it stays the same).
+// Each trip's jar gets its own theme colour (picked from the trip id, so it stays the same).
 // When money is added, the lid pops, a few coins drop in and the pile rises.
-const JAR_SHAPES = [
-  {
-    // Tall bottle
-    body: "M42 26 L42 32 C42 38 18 40 18 56 L18 134 Q18 148 32 148 L88 148 Q102 148 102 134 L102 56 C102 40 78 38 78 32 L78 26 Z",
-    lid: { x: 36, y: 8, width: 48, height: 18 },
-    bottom: 148, full: 108, labelY: 72, shine: "M28 62 L28 122",
-  },
-  {
-    // Wide mason jar
-    body: "M26 30 L26 38 Q20 40 20 48 L20 136 Q20 148 32 148 L88 148 Q100 148 100 136 L100 48 Q100 40 94 38 L94 30 Z",
-    lid: { x: 22, y: 12, width: 76, height: 18 },
-    bottom: 148, full: 102, labelY: 74, shine: "M30 54 L30 126",
-  },
-  {
-    // Round jar
-    body: "M44 34 L44 42 C14 48 10 72 10 96 C10 128 30 148 60 148 C90 148 110 128 110 96 C110 72 106 48 76 42 L76 34 Z",
-    lid: { x: 38, y: 18, width: 44, height: 16 },
-    bottom: 148, full: 98, labelY: 80, shine: "M22 80 Q20 100 26 118",
-  },
-];
+// Every jar is the same bottle shape; only the colour changes
+const JAR_SHAPE = {
+  body: "M42 26 L42 32 C42 38 18 40 18 56 L18 134 Q18 148 32 148 L88 148 Q102 148 102 134 L102 56 C102 40 78 38 78 32 L78 26 Z",
+  lid: { x: 36, y: 8, width: 48, height: 18 },
+  bottom: 148, full: 108, labelY: 72, shine: "M28 62 L28 122",
+};
 const JAR_COLORS = ["marigold", "blue", "sage", "coral", "olive", "navy"];
 
 // Bumpy top edge so the coins look piled up rather than cut off
@@ -235,7 +221,7 @@ const DROP_SPOTS = [[-6, 0], [7, 0.12], [0, 0.24], [-10, 0.34], [10, 0.44], [-2,
 
 function SavingsJar({ variant, pct, saved, tone, empty, label }) {
   const id = useId().replace(/:/g, "");
-  const shape = JAR_SHAPES[variant % JAR_SHAPES.length];
+  const shape = JAR_SHAPE;
   const color = JAR_COLORS[variant % JAR_COLORS.length];
   const level = Math.min(100, Math.max(0, pct));
   const fillHeight = level > 0 ? (Math.max(level, 4) / 100) * shape.full : 0;
