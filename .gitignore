@@ -1,8 +1,21 @@
+# Editors and IDEs
 .vs/
 .vscode/
-
-.vscode/
+.idea/
 .history/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Build output and dependencies
+node_modules/
+dist/
+target/
+
+# Logs
+*.log
 
 # Local secrets: never commit these
 backend/secrets.properties
