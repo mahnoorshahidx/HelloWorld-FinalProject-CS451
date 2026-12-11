@@ -4,7 +4,11 @@ TripJar helps travelers plan a trip and afford it. You set up a trip, get a reco
 
 Built by team **Hello World** for CS 451 (Fall 2026), sponsored by Commerce Bank.
 
-**Demo and slides:** [Final demo video](https://drive.google.com/file/d/14RzR9qJRlUqw_BYiAeSo3hCDiukCgk2Q/view?usp=drive_link) · [Final presentation](https://canva.link/um6mj793lwsdvy3) · [Final slides (PDF)](https://drive.google.com/file/d/1qbi24KUORVvVdV1nZfCiJ6Sjr8ZRO0Qk/view) · [Prototype demo video](https://drive.google.com/file/d/14DPtVskfwiyqv32vJ7WkRHoxf1GLK4gk/view) · [Prototype presentation](https://canva.link/wo4nir3c0gc3ff5) · [User guide](docs/04-final/HelloWorld_UserGuide.pdf)
+**User guide:** [TripJar User Guide](docs/04-final/HelloWorld_UserGuide.pdf)
+
+**Prototype:** [Presentation](https://canva.link/wo4nir3c0gc3ff5) · [Demo video](https://drive.google.com/file/d/14DPtVskfwiyqv32vJ7WkRHoxf1GLK4gk/view)
+
+**Final version:** [Presentation](https://canva.link/um6mj793lwsdvy3) · [Demo video](https://drive.google.com/file/d/14RzR9qJRlUqw_BYiAeSo3hCDiukCgk2Q/view?usp=drive_link)
 
 ## Features
 
@@ -72,7 +76,7 @@ docs/        Course deliverables (01-planning, 02-design, 03-testing, 04-final),
 | Testing | [Test plan v1.0](docs/03-testing/HelloWorld_TestPlan_v1.0.docx) · [Test specification v1.0](docs/03-testing/HelloWorld_TestSpecification_v1.0.docx) · [Test report v1.0](docs/03-testing/HelloWorld_TestReport_v1.0.docx) |
 | Final submission | [User guide](docs/04-final/HelloWorld_UserGuide.pdf) · [Presentations and demos](docs/presentations/README.md) |
 
-The demo videos and the final slides PDF are too large for GitHub, so they're linked from Google Drive above.
+The demo videos are too large for GitHub, so they're linked from Google Drive above.
 
 ### Developer notes
 
