@@ -41,18 +41,9 @@ Every table in `schema.sql` uses `CREATE TABLE IF NOT EXISTS`, so re-running it 
 
 ### When a teammate changes the schema
 
-Re-running `schema.sql` adds **new tables** but doesn't add **new columns to tables you already have**. If the backend then fails with `Schema validation: missing column [x] in table [y]`:
+The backend starts with `spring.jpa.hibernate.ddl-auto=update`, so Hibernate adds missing tables and columns to your database by itself when it starts.
 
-1. In Workbench, run `SHOW COLUMNS FROM y;`.
-2. Compare with that table's `CREATE TABLE` in `schema.sql`.
-3. Add each missing column with `ALTER TABLE`, copying its definition from `schema.sql`. For example:
-
-```sql
-USE trip_budget_planner;
-ALTER TABLE users ADD COLUMN appearance VARCHAR(255) NOT NULL DEFAULT 'light';
-```
-
-Hibernate reports one missing column at a time, so check the whole table at once.
+It doesn't change columns or constraints you already have. Those changes come as dated scripts in `database/updates/` (for example, `2026-11-27-trip-delete-cascade.sql`). After pulling, run any new ones in Workbench the same way as `schema.sql`. Each script explains what it fixes at the top.
 
 ## 5. Tell the backend your MySQL password
 
@@ -105,8 +96,6 @@ Ctrl+C stops either one. Restart the backend after pulling backend changes; the 
 | `Unable to determine Dialect without JDBC metadata` | Backend can't connect to MySQL | MySQL not running, or `DB_PASSWORD` not set in this terminal (steps 4–5) |
 | `Access denied for user 'root'@'localhost'` | Wrong password | Check `DB_PASSWORD` |
 | `Unknown database 'trip_budget_planner'` | Database not created | Run `schema.sql` (step 4) |
-| `Schema validation: missing table [x]` | Your database is older than the code | Re-run `schema.sql` |
-| `Schema validation: missing column [x] in table [y]` | A table changed after you created it | `ALTER TABLE` (step 4) |
 | `Port 8080 was already in use` | Another backend is still running | Close the other terminal, or `netstat -ano \| findstr :8080` and end that process |
 | Blank white page in the browser | A JavaScript error | F12 → Console. Often a missing export in `src/api/api.js` or a wrong import path |
 | "Can't reach the server. Is the backend running?" | Backend stopped or crashed | Check terminal 1 |
