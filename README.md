@@ -4,7 +4,7 @@ TripJar helps travelers plan a trip and afford it. You set up a trip, get a reco
 
 Built by team **Hello World** for CS 451 (Fall 2026), sponsored by Commerce Bank.
 
-**Demo and slides:** [Final demo video](https://drive.google.com/file/d/14RzR9qJRlUqw_BYiAeSo3hCDiukCgk2Q/view?usp=drive_link) · [Final presentation](https://canva.link/um6mj793lwsdvy3) · [Prototype presentation](https://canva.link/wo4nir3c0gc3ff5)
+**Demo and slides:** [Final demo video](https://drive.google.com/file/d/14RzR9qJRlUqw_BYiAeSo3hCDiukCgk2Q/view?usp=drive_link) · [Final presentation](https://canva.link/um6mj793lwsdvy3) · [Final slides (PDF)](https://drive.google.com/file/d/1qbi24KUORVvVdV1nZfCiJ6Sjr8ZRO0Qk/view) · [Prototype demo video](https://drive.google.com/file/d/14DPtVskfwiyqv32vJ7WkRHoxf1GLK4gk/view) · [Prototype presentation](https://canva.link/wo4nir3c0gc3ff5) · [User guide](docs/04-final/HelloWorld_UserGuide.pdf)
 
 ## Features
 
@@ -57,25 +57,35 @@ backend/     Spring Boot API, one package per feature (auth, trip, budget, savin
              expense, itinerary, search, member, notification, currency, recommendation, ai)
 frontend/    React app: pages/, components/, api/ (backend calls), lib/ (helpers), styles/
 database/    schema.sql, seed.sql, and updates/ (dated ALTER scripts for existing databases)
-docs/        Charter, proposal, use cases, architecture, API notes, presentations
+docs/        Course deliverables (01-planning, 02-design, 03-testing, 04-final),
+             developer and API notes, presentations
 ```
 
 ## Documentation
 
+### Course deliverables
+
+| Phase | Document |
+|---|---|
+| Planning & requirements | [Project proposal](docs/01-planning/HelloWorld_ProjectProposal.docx) · [Project charter v1.1](docs/01-planning/HelloWorld_ProjectCharter_v1.1.docx) · [Project requirements v1.2](docs/01-planning/HelloWorld_ProjectRequirement_v1.2.docx) · [Project plan v1.1](docs/01-planning/HelloWorld_ProjectPlan_v1.1.docx) |
+| Design | [System architecture v1.0](docs/02-design/HelloWorld_SystemArchitecture_v1.0.docx) · [Use case specifications](docs/02-design/HelloWorld_UseCaseSpecifications.docx) · [App UI features](docs/02-design/HelloWorld_TripBudgetPlanner_AppUIFeatures.docx) · [Estimated effort](docs/02-design/HelloWorld_Estimated_Effort.xlsx) |
+| Testing | [Test plan v1.0](docs/03-testing/HelloWorld_TestPlan_v1.0.docx) · [Test specification v1.0](docs/03-testing/HelloWorld_TestSpecification_v1.0.docx) · [Test report v1.0](docs/03-testing/HelloWorld_TestReport_v1.0.docx) |
+| Final submission | [User guide](docs/04-final/HelloWorld_UserGuide.pdf) · [Presentations and demos](docs/presentations/README.md) |
+
+The demo videos and the final slides PDF are too large for GitHub, so they're linked from Google Drive above.
+
+### Developer notes
+
 | Document | What's in it |
 |---|---|
-| [Project charter](docs/project-charter.md) | Goals, scope, stakeholders, team roles |
-| [Project proposal](docs/project-proposal.md) | The original proposal |
-| [Use case specifications](docs/use-case-specifications.md) | The 12 use cases (UC1–UC12) |
-| [System architecture](docs/HelloWorld_SystemArchitecture_v1.0.docx) | Architecture document (Word) |
 | [Developer setup](docs/developer-setup.md) | Running the project and pushing changes |
+| [Project charter](docs/project-charter.md) · [Project proposal](docs/project-proposal.md) · [Use cases](docs/use-case-specifications.md) | Markdown versions, easy to read on GitHub |
 | [Trip planning features](docs/trip-planning-features.md) | Create Trip, recommendations, Edit Trip, Budget |
 | [Itinerary options API](docs/itinerary-options-api.md) | AI itinerary options |
 | [Travel search API](docs/travel-search-api.md) | Flights, hotels, restaurants, activities |
 | [Shared trips API](docs/shared-trips-api.md) | Invites, members, roles |
 | [Savings and deletion API](docs/savings-and-deletion-api.md) | Savings contributions and deleting trips |
 | [Two-factor auth API](docs/two-factor-auth-api.md) | Sign-in codes and password reset |
-| [Presentations](docs/presentations/README.md) | Prototype and final slides and demos |
 
 ## Running the tests
 
