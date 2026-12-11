@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS savings_goals (
     CONSTRAINT fk_savings_goals_trip FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE
 );
 
--- TODO #1: A trip may have multiple actual expenses.
+-- A trip may have multiple actual expenses.
 CREATE TABLE IF NOT EXISTS expenses (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     trip_id BIGINT NOT NULL,
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS expenses (
     CONSTRAINT fk_expenses_trip FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE
 );
 
--- TODO #1: Simulated savings contributions; not actual bank transfers.
+-- Simulated savings contributions; not actual bank transfers.
 -- bank_account_id is optional. Backend must ensure any linked bank account
 -- belongs to the owner of the associated trip/savings goal.
 CREATE TABLE IF NOT EXISTS transactions (

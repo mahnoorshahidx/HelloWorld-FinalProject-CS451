@@ -1,17 +1,16 @@
 # Trip planning features
 
-How trip creation, recommendations, editing, and the Budget & Savings page fit together, and where the code lives.
+How trip creation, recommendations, editing, and the Budget and Savings pages fit together, and where the code lives.
 
 ## Page map
 
 | Page | Route | What it's for |
 |---|---|---|
 | Create Trip | `/create-trip` | Step-by-step wizard for **new** trips, with date and budget recommendations |
-| My Trips | `/trips` | List of trips. Each card links to **Budget** and **Edit details** |
+| My Trips | `/trips` | Upcoming and past trips. Each card links to **Budget** and **Edit details** |
 | Edit Trip | `/trips/:tripId/edit` | Edit one trip. `?tab=details` (name, destination, dates, travelers, delete) or `?tab=budget` (total, currency, category caps) |
-| Budget & Savings | `/budget`, `/budget/:tripId` | What each trip costs and how much has been saved toward it. `/budget` opens the next upcoming trip |
-
-> **Note:** Budget and Savings share one page for now, because each trip's savings goal is based on its budget. Savings is planned to move to its own page later (for example, all contributions across trips, filtered by bank account for UC7). The `Savings` sidebar item was removed until then.
+| Budget | `/budget-planner`, `/budget-planner/:tripId` | One trip's budget: key numbers, category envelopes and expenses. With no trip ID it opens the next upcoming trip |
+| Savings | `/savings-planner` | Savings for every upcoming trip: total saved, bank accounts, one jar per trip, and recent contributions |
 
 ---
 
@@ -37,16 +36,15 @@ Saving creates the trip and its budget, then opens the trip on the Budget & Savi
 | File | What it does |
 |---|---|
 | `RecommendationController.java` | `POST /api/recommendations/timing` and `POST /api/recommendations/budget` (login required, nothing is saved) |
-| `RecommendationProvider.java` | The interface the AI will implement later |
-| `RuleBasedRecommendationProvider.java` | Today's default: fixed rules, no external calls |
+| `RecommendationProvider.java` | The interface both providers implement |
+| `AiRecommendationProvider.java` | The default (`@Primary`): asks Claude through `ai/AnthropicClient.java`, and falls back to the rule-based provider when no API key is set or the call fails |
+| `RuleBasedRecommendationProvider.java` | Fixed rules, no external calls |
 | `DestinationProfiles.java` | Seasons and cost levels for Japan, Portugal, Colorado, Morocco, Paris, London and New York, plus an average fallback |
 | `dto/*.java` | Request and response records |
 
 - **Timing:** picks dates in the destination's best season (or low season for "cheapest", preferring Tuesday or Wednesday departures).
 - **Budget:** estimates flights, accommodation, food, local transport and activities from travelers, nights, season and trade-offs, leaving about 10% unallocated as a buffer.
-- Non-USD currencies use fixed demo exchange rates.
-
-**Swapping in the AI later:** create `AiRecommendationProvider implements RecommendationProvider` in the same package, annotated `@Service @Primary`. Spring injects it instead of the rule-based one, and the controller and frontend don't change. Return `"ai"` as `source`, and keep the rule-based provider as the fallback for when the AI call fails.
+- Other currencies are converted with live rates from Frankfurter (`backend/.../currency/`), with fixed demo rates as the fallback.
 
 Frontend helpers: `frontend/src/lib/budgetSuggestions.js` fits recommended caps to the user's total (with a local fallback if the recommendation can't load). `frontend/src/lib/budgetCategories.js` holds category icons and descriptions.
 
@@ -59,22 +57,23 @@ Frontend helpers: `frontend/src/lib/budgetSuggestions.js` fits recommended caps 
 - **Switch trip** (top right) jumps between trips.
 - An orange dot on a tab means unsaved changes, and the page asks before you leave with unsaved changes.
 
-## 4. Budget & Savings page
+## 4. Budget and Savings pages
 
-`frontend/src/pages/BudgetDashboard.jsx`, `frontend/src/styles/BudgetDashboard.css`
+**Budget:** `frontend/src/pages/BudgetPlanner.jsx`, `frontend/src/styles/BudgetPages.css`
 
-- **Totals for upcoming trips:** amount budgeted, saved so far, still to save, and how many trips are fully funded.
-- **Your trips (left):** every upcoming trip with a countdown and savings progress bar. Past trips are behind a toggle.
-- **Selected trip (right):**
-  - **Savings goal:** "$850 of $2,600 saved", a status (Fully funded / On track / Behind plan / No monthly plan / Target date passed), and a progress bar with milestones showing which categories savings already cover.
-  - **Pace:** what to save per month and per week to reach the target date, next to the user's own monthly plan.
-  - **+ Add savings** and **Edit goal** open small forms on the card. Trips without a goal get **Set a savings goal**, with the target prefilled from the budget.
-  - **Budget envelopes:** donut chart of the category caps. **Adjust caps** opens the Edit Trip Budget tab.
-  - **Savings history:** every contribution, removable with ×.
+- Trips appear as tabs along the top. Inside, a strip of key numbers (total, per person, per night), the category envelopes as the main view, and the trip's expenses compared with its caps.
+- **Adjust caps** opens the Budget tab of Edit Trip.
+
+**Savings:** `frontend/src/pages/SavingsPlanner.jsx`, `frontend/src/styles/BudgetPages.css`
+
+- Top: total saved with a chart over time, next to the bank account card.
+- Middle: one glass jar per trip that fills with coins as you save, with a suggested monthly amount. `/savings-planner?trip=12` highlights one jar.
+- Bottom: recent contributions. Forms open in a dialog.
+- Shared trips: each member who can save has their own jar (an equal share of the goal unless they set their own target), and the trip jar adds them together. Other members' jars are private; only the trip total is shown.
 
 ### Savings backend
 
-`backend/.../savings/`, using the existing `savings_goals` and `transactions` tables (no schema changes).
+`backend/.../savings/`, using the `savings_goals` and `transactions` tables.
 
 | Method | Path | What it does |
 |---|---|---|
@@ -82,9 +81,11 @@ Frontend helpers: `frontend/src/lib/budgetSuggestions.js` fits recommended caps 
 | GET | `/api/trips/{id}/savings` | The trip's goal, progress and contributions (404 if none) |
 | PUT | `/api/trips/{id}/savings` | Create or update the goal: `{ targetAmount, targetDate, initialSavedAmount?, plannedMonthlyContribution? }` |
 | POST | `/api/trips/{id}/savings/contributions` | Log savings: `{ amount, date?, description?, bankAccountId? }` |
+| PUT | `/api/trips/{id}/savings/my-jar` | Set your own target on a shared trip |
+| GET | `/api/trips/{id}/savings/contributions` | List contributions |
 | DELETE | `/api/trips/{id}/savings/contributions/{cid}` | Remove a contribution |
 
-Contributions are simulated, not real bank transfers. A linked `bankAccountId` must belong to the same user. `TripService.deleteTrip` removes a trip's savings goal and contributions first, because the database doesn't cascade them.
+Contributions are simulated, not real bank transfers. A linked `bankAccountId` must belong to the same user. Deleting a trip also deletes its savings goal, contributions and expenses (`ON DELETE CASCADE` in `schema.sql`).
 
 ---
 
@@ -92,14 +93,12 @@ Contributions are simulated, not real bank transfers. A linked `bankAccountId` m
 
 - **Timing preference and trade-offs aren't stored.** The wizard sends `timingPreference` and `tradeOffs`, but the `trips` table has no columns for them yet, so the backend ignores them.
 - **Flexible dates still save a date range.** "Recommend the best time" and "Find the cheapest time" save the recommended dates as the trip's start and end dates, because `start_date` and `end_date` are required.
-- **"Spent vs. caps" isn't built.** It needs an expenses API; the `expenses` table exists but nothing reads or writes it yet.
-- **Exchange rates are fixed demo values.**
 
 ## Try it
 
 1. Create a trip: Kyoto, Japan → **Recommend the best time** → a window like Nov 2026 – Jun 2027, 6 nights. Dates appear with a reason.
 2. Switch to **Find the cheapest time**: it picks a low-season Tuesday or Wednesday departure.
 3. On the budget step, change the currency and the estimate recalculates. Pick **I'll split it myself** and fill in a few categories.
-4. Save. You land on the Budget & Savings page for that trip.
-5. **Set a savings goal**, then **+ Add savings**. The progress bar, milestones and trip list update.
+4. Save. You land on the Budget page for that trip.
+5. Open **Savings**, set a goal for the trip, then add savings. The trip's jar fills up.
 6. On My Trips, **Edit details** opens the Edit Trip page. Deleting a trip that has savings works.

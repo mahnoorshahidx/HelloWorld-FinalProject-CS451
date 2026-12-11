@@ -16,8 +16,8 @@ You don't need to install Maven; the project includes it (`mvnw`).
 ## 2. Get the code
 
 ```powershell
-git clone https://github.com/mahnoorshahidx/cs451-final-project.git
-cd cs451-final-project
+git clone https://github.com/mahnoorshahidx/HelloWorld-FinalProject-CS451.git
+cd HelloWorld-FinalProject-CS451
 ```
 
 ## 3. Allow npm in PowerShell (once)
