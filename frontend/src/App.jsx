@@ -12,7 +12,6 @@ import CreateItinerary from "./pages/CreateItinerary";
 import Settings from "./pages/Settings";
 import ProtectedRoute from "./components/ProtectedRoute";
 import EditTrip from "./pages/EditTrip";
-import BudgetDashboard from "./pages/BudgetDashboard";
 import MyItineraries from "./pages/MyItineraries";
 import ViewItinerary from "./pages/ViewItinerary";
 import SharedTrips from "./pages/SharedTrips";
@@ -141,18 +140,10 @@ function App() {
           }
         />
 
-        <Route path="/budget" element={<ProtectedRoute><BudgetDashboard /></ProtectedRoute>} />
-        <Route path="/budget/:tripId" element={<ProtectedRoute><BudgetDashboard /></ProtectedRoute>} />
-        
-        {/* Savings Planner */}
-        <Route
-          path="/savings"
-          element={
-            <ProtectedRoute>
-              <BudgetDashboard />
-            </ProtectedRoute>
-          }
-        />
+        {/* Old addresses from before Budget and Savings were split */}
+        <Route path="/budget" element={<Navigate to="/budget-planner" replace />} />
+        <Route path="/budget/:tripId" element={<ProtectedRoute><BudgetPlanner /></ProtectedRoute>} />
+        <Route path="/savings" element={<Navigate to="/savings-planner" replace />} />
 
         <Route
         path="/budget-planner"

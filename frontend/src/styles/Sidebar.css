@@ -284,13 +284,11 @@
 
 @media (max-width: 700px) {
   .dashboard-page,
-  .create-trip-layout,
-  .bd-page {
+  .create-trip-layout {
     flex-direction: column;
   }
 
-  .dashboard-sidebar,
-  .bd-sidebar {
+  .dashboard-sidebar {
     width: 100%;
     min-height: 0;
     position: sticky;
@@ -376,8 +374,7 @@
   }
 
   .dashboard-main,
-  .create-trip-main,
-  .bd-main {
+  .create-trip-main {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
