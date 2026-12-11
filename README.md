@@ -4,7 +4,7 @@ TripJar helps travelers plan a trip and afford it. You set up a trip, get a reco
 
 Built by team **Hello World** for CS 451 (Fall 2026), sponsored by Commerce Bank.
 
-**User guide:** [TripJar User Guide](docs/04-final/HelloWorld_UserGuide.pdf)
+**User guide:** [TripJar User Guide](docs/user-guide/HelloWorld_UserGuide.pdf)
 
 **Prototype:** [Presentation](https://canva.link/wo4nir3c0gc3ff5) · [Demo video](https://drive.google.com/file/d/14DPtVskfwiyqv32vJ7WkRHoxf1GLK4gk/view)
 
@@ -52,7 +52,7 @@ You need Git, Java 21, Node.js 22 (or 20.19+), and MySQL 8.
    ```
    Open http://localhost:5173 and sign up.
 
-For Windows-specific steps, common errors, and how to update an existing database, see the [developer setup guide](docs/developer-setup.md).
+For Windows-specific steps, common errors, and how to update an existing database, see the [developer setup guide](docs/development/developer-setup.md).
 
 ## Project structure
 
@@ -61,35 +61,22 @@ backend/     Spring Boot API, one package per feature (auth, trip, budget, savin
              expense, itinerary, search, member, notification, currency, recommendation, ai)
 frontend/    React app: pages/, components/, api/ (backend calls), lib/ (helpers), styles/
 database/    schema.sql, seed.sql, and updates/ (dated ALTER scripts for existing databases)
-docs/        Course deliverables (01-planning, 02-design, 03-testing, 04-final),
-             developer and API notes, presentations
+docs/        User guide, planning, design, testing, presentations, development and API notes
 ```
 
 ## Documentation
 
-### Course deliverables
+Everything is in [`docs/`](docs/README.md):
 
-| Phase | Document |
+| Folder | What's in it |
 |---|---|
-| Planning & requirements | [Project proposal](docs/01-planning/HelloWorld_ProjectProposal.docx) · [Project charter v1.1](docs/01-planning/HelloWorld_ProjectCharter_v1.1.docx) · [Project requirements v1.2](docs/01-planning/HelloWorld_ProjectRequirement_v1.2.docx) · [Project plan v1.1](docs/01-planning/HelloWorld_ProjectPlan_v1.1.docx) |
-| Design | [System architecture v1.0](docs/02-design/HelloWorld_SystemArchitecture_v1.0.docx) · [Use case specifications](docs/02-design/HelloWorld_UseCaseSpecifications.docx) · [App UI features](docs/02-design/HelloWorld_TripBudgetPlanner_AppUIFeatures.docx) · [Estimated effort](docs/02-design/HelloWorld_Estimated_Effort.xlsx) |
-| Testing | [Test plan v1.0](docs/03-testing/HelloWorld_TestPlan_v1.0.docx) · [Test specification v1.0](docs/03-testing/HelloWorld_TestSpecification_v1.0.docx) · [Test report v1.0](docs/03-testing/HelloWorld_TestReport_v1.0.docx) |
-| Final submission | [User guide](docs/04-final/HelloWorld_UserGuide.pdf) · [Presentations and demos](docs/presentations/README.md) |
-
-The demo videos are too large for GitHub, so they're linked from Google Drive above.
-
-### Developer notes
-
-| Document | What's in it |
-|---|---|
-| [Developer setup](docs/developer-setup.md) | Running the project and pushing changes |
-| [Project charter](docs/project-charter.md) · [Project proposal](docs/project-proposal.md) · [Use cases](docs/use-case-specifications.md) | Markdown versions, easy to read on GitHub |
-| [Trip planning features](docs/trip-planning-features.md) | Create Trip, recommendations, Edit Trip, Budget |
-| [Itinerary options API](docs/itinerary-options-api.md) | AI itinerary options |
-| [Travel search API](docs/travel-search-api.md) | Flights, hotels, restaurants, activities |
-| [Shared trips API](docs/shared-trips-api.md) | Invites, members, roles |
-| [Savings and deletion API](docs/savings-and-deletion-api.md) | Savings contributions and deleting trips |
-| [Two-factor auth API](docs/two-factor-auth-api.md) | Sign-in codes and password reset |
+| [`user-guide`](docs/user-guide/HelloWorld_UserGuide.pdf) | The TripJar user guide |
+| [`planning`](docs/planning) | Proposal, charter, requirements, project plan |
+| [`design`](docs/design) | System architecture, use cases, app UI features, estimated effort |
+| [`testing`](docs/testing) | Test plan, test specification, test report |
+| [`presentations`](docs/presentations/README.md) | Prototype and final presentations and demo videos |
+| [`development`](docs/development) | Developer setup and how the trip planning features work |
+| [`api`](docs/api) | Notes on the backend APIs |
 
 ## Running the tests
 

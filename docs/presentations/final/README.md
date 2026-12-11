@@ -19,4 +19,4 @@ These materials showcase the completed application, implemented features, and fi
 
 ## User Guide
 
-[TripJar User Guide (PDF)](../../04-final/HelloWorld_UserGuide.pdf)
+[TripJar User Guide (PDF)](../../user-guide/HelloWorld_UserGuide.pdf)
