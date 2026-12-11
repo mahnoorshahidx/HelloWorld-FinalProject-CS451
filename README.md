@@ -87,7 +87,12 @@ cd backend
 
 ## Team
 
-Hafsa Ahmed, Oh May Ishar, Mahnoor Shahid (team lead), and Hajar Wilkes.
+| Name | Role |
+|---|---|
+| Mahnoor Shahid | Project manager, backend |
+| Hafsa Ahmed | Backend, frontend |
+| Oh May Ishar | Frontend lead |
+| Hajar Wilkes | Database, frontend |
 
 ## Contributing
 
